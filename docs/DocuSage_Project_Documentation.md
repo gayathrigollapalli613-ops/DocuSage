@@ -179,3 +179,56 @@ Status: Completed.
 - GitHub repository connected and code pushed.
 
 Status: Completed.
+
+
+## Phase 2: Backend Development
+
+### Milestone 2.1: FastAPI Installation
+
+Installed packages inside the project virtual environment:
+
+- FastAPI: 0.167.0
+- Uvicorn: 0.56.0
+
+Verified both packages using `pip show`.
+
+Status: Completed.
+
+### Milestone 2.2: Backend Application Structure
+
+Created the following structure:
+
+backend/
+├── app/
+│   ├── __init__.py
+│   └── main.py
+└── .venv/
+
+Implemented the initial FastAPI application in `main.py`.
+
+Configured:
+- Application title: DocuSage API
+- Application description
+- API version: 1.0.0
+- Root endpoint: GET /
+- Health endpoint: GET /health
+
+Status: Completed.
+
+### Milestone 2.3: First API Server
+
+Started the development server using:
+
+`python -m uvicorn app.main:app --reload --app-dir backend`
+
+Verified successful HTTP 200 responses for:
+
+- GET /
+- GET /health
+- GET /docs
+
+The FastAPI interactive documentation loaded successfully.
+
+Note: The browser favicon request returned 404 because no favicon has been configured. This does not affect API functionality.
+
+Status: Completed.
