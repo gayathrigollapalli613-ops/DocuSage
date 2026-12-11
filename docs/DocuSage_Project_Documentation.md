@@ -1,0 +1,149 @@
+
+# DocuSage
+## AI-Powered Research & Knowledge Assistant
+
+**Project Status:** Development in Progress  
+**Project Type:** Full-Stack Generative AI Application  
+**Development Approach:** Zero-budget / Free-tier services
+
+---
+
+## 1. Project Overview
+
+DocuSage is an AI-powered application that allows
+users to upload documents and interact with their
+contents using natural language.
+
+The application will retrieve relevant information
+from uploaded documents and use a Generative AI
+model to provide context-aware answers.
+
+## 2. Project Objectives
+
+- Upload PDF, DOCX and TXT documents.
+- Extract and preprocess document content.
+- Store processed content for retrieval.
+- Ask natural-language questions about documents.
+- Generate short and detailed summaries.
+- Extract keywords and important topics.
+- Maintain interactive chat history.
+- Support follow-up questions.
+
+## 3. Technology Stack
+
+| Component | Technology |
+|---|---|
+| Frontend | React + Vite |
+| Styling | Tailwind CSS |
+| Backend | Python + FastAPI |
+| AI Model | Google Gemini |
+| Document Processing | PyMuPDF, python-docx |
+| Embeddings | Gemini Embeddings |
+| Database | Supabase PostgreSQL |
+| Vector Search | pgvector |
+| Authentication | Supabase Auth |
+| File Storage | Supabase Storage |
+| Version Control | Git + GitHub |
+
+## 4. Project Directory Structure
+
+```text
+DocuSage/
+├── backend/
+│   └── .venv/
+├── frontend/
+├── docs/
+│   └── DocuSage_Project_Documentation.md
+└── .gitignore
+```
+
+## 5. Development Environment
+
+| Tool | Version |
+|---|---|
+| Python | 3.12.10 |
+| Node.js | 26.13.0 |
+| npm | 11.20.0 |
+| Git | 2.56.0.windows.3 |
+| VS Code | 1.149.1 |
+| pip | 25.0.1 |
+
+## 6. Development Progress
+
+### Phase 1: Environment Setup
+
+#### Milestone 1.1: Software Installation
+
+- Verified Python installation.
+- Verified Node.js and npm.
+- Verified Git.
+- Verified VS Code.
+- Selected Python 3.12.10.
+
+Status: Completed.
+
+#### Milestone 1.2: Project Directory
+
+Created the project directory:
+
+`C:\Projects\DocuSage`
+
+Created:
+- backend/
+- frontend/
+- docs/
+
+Status: Completed.
+
+#### Milestone 1.3: Python Virtual Environment
+
+Created virtual environment:
+
+`backend/.venv`
+
+Activation command:
+
+```powershell
+.\backend\.venv\Scripts\Activate.ps1
+```
+
+Verified Python version inside the environment:
+Python 3.12.10.
+
+Verified virtual environment executable path.
+
+pip version: 25.0.1.
+
+Note: pip upgrade check encountered a PyPI network timeout.
+Existing pip installation is available.
+
+Status: Environment verified; pip upgrade check pending.
+
+#### Milestone 1.4: Project Documentation
+
+Created the master project documentation.
+
+Status: In Progress.
+
+## 7. Development Log
+
+All future implementation milestones will be recorded here,
+including:
+
+- Purpose of each implementation.
+- Commands and configuration.
+- Code explanations.
+- Testing results.
+- Errors and resolutions.
+- Deployment changes.
+
+## 8. Deployment
+
+Deployment configuration will be documented
+after application development and testing.
+
+## 9. Maintenance
+
+Maintenance procedures, troubleshooting,
+dependency updates and future improvements
+will be recorded here.
