@@ -147,3 +147,35 @@ after application development and testing.
 Maintenance procedures, troubleshooting,
 dependency updates and future improvements
 will be recorded here.
+
+
+### Milestone 1.5: Git and GitHub Setup
+
+- Configured Git global username and email.
+- Created the root `.gitignore` file.
+- Created the project `README.md`.
+- Initialized the local Git repository.
+- Staged and committed the initial project files.
+- Commit ID: `91cbeca`
+- Commit message: `chore: initialize DocuSage project`
+- Renamed the default branch to `main`.
+- Connected the local repository to GitHub.
+- Successfully pushed the `main` branch to GitHub.
+- Verified that the working tree was clean.
+
+GitHub Repository:
+https://github.com/gayathrigollapalli613-ops/DocuSage
+
+Status: Completed.
+
+### Phase 1 Summary
+
+- Software environment verified.
+- Project directory created.
+- Python virtual environment configured.
+- Master documentation created.
+- Git configured.
+- Initial commit created.
+- GitHub repository connected and code pushed.
+
+Status: Completed.
