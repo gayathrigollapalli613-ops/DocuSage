@@ -291,3 +291,39 @@ Verified the following endpoints:
 All endpoints are working successfully.
 
 Status: Completed.
+
+### Milestone 2.7: Environment Variables and Secure Configuration
+
+Installed configuration packages:
+- pydantic-settings
+- python-dotenv
+
+Created project-root environment files:
+- .env
+- .env.example
+
+Updated .gitignore to exclude .env files
+while allowing .env.example.
+
+Updated backend/app/core/config.py to use
+Pydantic BaseSettings and SettingsConfigDict.
+
+Configured the project root path to locate
+the .env file.
+
+Added the GEMINI_API_KEY setting.
+The API key is currently empty.
+
+Verified that application settings load correctly.
+
+Verified FastAPI endpoints:
+- GET /
+- GET /health
+- GET /docs
+
+Confirmed application metadata:
+- Name: DocuSage API
+- Version: 1.0.0
+- Description: AI-Powered Research & Knowledge Assistant
+
+Status: Completed.
