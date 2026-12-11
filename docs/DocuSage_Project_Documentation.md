@@ -270,3 +270,24 @@ All requests returned HTTP 200 OK.
 JSON responses confirmed by developer.
 
 Status: Completed.
+
+### Milestone 2.6: API Route Organization
+
+Created `backend/app/api/routes.py`.
+
+Moved the root and health-check endpoints
+from `main.py` into a separate API router.
+
+Used FastAPI's APIRouter to organize endpoints.
+
+Connected the router to the main FastAPI
+application using app.include_router().
+
+Verified the following endpoints:
+- GET /
+- GET /health
+- GET /docs
+
+All endpoints are working successfully.
+
+Status: Completed.

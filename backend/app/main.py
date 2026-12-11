@@ -1,6 +1,6 @@
-
 from fastapi import FastAPI
 from app.core.config import settings
+from app.api.routes import router
 
 
 # Create the FastAPI application
@@ -11,19 +11,5 @@ app = FastAPI(
 )
 
 
-# Root endpoint
-@app.get("/")
-def home():
-    return {
-        "message": "Welcome to DocuSage API!",
-        "status": "running"
-    }
-
-
-# Health check endpoint
-@app.get("/health")
-def health_check():
-    return {
-        "status": "healthy",
-        "application": settings.APP_NAME
-    }
+# Register the API router
+app.include_router(router)
