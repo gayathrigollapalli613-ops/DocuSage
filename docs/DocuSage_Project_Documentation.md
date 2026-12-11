@@ -232,3 +232,41 @@ The FastAPI interactive documentation loaded successfully.
 Note: The browser favicon request returned 404 because no favicon has been configured. This does not affect API functionality.
 
 Status: Completed.
+
+
+### Milestone 2.4: Centralized Application Configuration
+
+Created `backend/app/core/config.py`.
+
+Defined centralized settings:
+- APP_NAME
+- APP_VERSION
+- APP_DESCRIPTION
+
+Created a Settings class and settings object.
+
+Verified configuration import successfully.
+
+Status: Completed.
+
+### Milestone 2.5: Configuration Integration
+
+Updated `backend/app/main.py` to import settings
+from `app.core.config`.
+
+Replaced hardcoded FastAPI metadata with centralized
+configuration values.
+
+Updated the health endpoint to use the configured
+application name.
+
+Verified successful responses for:
+- GET /
+- GET /health
+- GET /docs
+- GET /openapi.json
+
+All requests returned HTTP 200 OK.
+JSON responses confirmed by developer.
+
+Status: Completed.

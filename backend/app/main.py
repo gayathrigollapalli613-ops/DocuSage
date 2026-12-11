@@ -1,11 +1,13 @@
 
 from fastapi import FastAPI
+from app.core.config import settings
+
 
 # Create the FastAPI application
 app = FastAPI(
-    title="DocuSage API",
-    description="AI-Powered Research & Knowledge Assistant",
-    version="1.0.0"
+    title=settings.APP_NAME,
+    description=settings.APP_DESCRIPTION,
+    version=settings.APP_VERSION
 )
 
 
@@ -23,5 +25,5 @@ def home():
 def health_check():
     return {
         "status": "healthy",
-        "application": "DocuSage"
+        "application": settings.APP_NAME
     }
