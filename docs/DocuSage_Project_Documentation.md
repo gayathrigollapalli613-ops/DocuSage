@@ -327,3 +327,39 @@ Confirmed application metadata:
 - Description: AI-Powered Research & Knowledge Assistant
 
 Status: Completed.
+
+### Milestone 2.9: Document Text Extraction
+
+Installed document-processing libraries:
+- pypdf 7.3.1
+- python-docx 1.2.0
+
+Installed ReportLab 5.1.3 for generating
+temporary PDF test documents.
+
+Created:
+- backend/app/services/document_service.py
+- backend/test_document_service.py
+
+Implemented extraction functions:
+- extract_text_from_pdf()
+- extract_text_from_docx()
+- extract_text_from_txt()
+- extract_text()
+
+DOCX extraction supports paragraphs and tables.
+
+Implemented file-extension checking and
+unsupported file-type error handling.
+
+Tested PDF, DOCX, TXT, and unsupported
+file extraction using sample documents.
+
+All document extraction tests passed.
+
+Note:
+- ReportLab is currently used only for testing.
+- OCR for scanned PDFs is not implemented yet.
+- Advanced document validation is pending.
+
+Status: Completed.
