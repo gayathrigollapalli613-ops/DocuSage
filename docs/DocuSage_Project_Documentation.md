@@ -444,3 +444,42 @@ Verified error handling:
 All upload tests passed.
 
 Status: Completed.
+
+### Milestone 2.11: Text Preprocessing and Chunking
+
+Created:
+- backend/app/services/text_processing_service.py
+- backend/test_text_processing_service.py
+
+Implemented the chunk_text() function.
+
+Features:
+- Configurable chunk size
+- Configurable chunk overlap
+- Whitespace normalization
+- Empty input handling
+- Chunk-size validation
+- Overlap validation
+
+Initial configuration:
+- Chunk size: 1000 characters
+- Chunk overlap: 150 characters
+
+Tested nine scenarios:
+- Empty input
+- Short text
+- Large text splitting
+- Chunk overlap
+- Custom chunk settings
+- Whitespace normalization
+- Invalid chunk size
+- Invalid overlap
+- Negative overlap
+
+All nine tests passed.
+
+Note:
+Character-based chunking is currently implemented.
+Token-based chunking is a future improvement.
+
+Status: Completed.
