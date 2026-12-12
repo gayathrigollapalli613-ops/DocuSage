@@ -4,7 +4,27 @@ from tempfile import TemporaryDirectory
 from docx import Document
 from reportlab.pdfgen import canvas
 
-from app.services.document_service import extract_text
+from app.services.document_service import (
+    extract_text,
+    EmptyDocumentError,
+    InvalidDocumentError,
+    UnsupportedDocumentTypeError
+)
+
+
+def expect_error(filename, content, expected_error):
+    """Verify that extraction raises the expected exception."""
+
+    try:
+        extract_text(filename, content)
+
+    except expected_error as error:
+        print(f"Passed: {filename} -> {error}")
+
+    else:
+        raise AssertionError(
+            f"Expected {expected_error.__name__} for {filename}"
+        )
 
 
 with TemporaryDirectory() as temp_dir:
@@ -38,40 +58,64 @@ with TemporaryDirectory() as temp_dir:
         encoding="utf-8"
     )
 
-    # 4. Test PDF extraction
+    # 4. Test successful PDF extraction
     pdf_text = extract_text("sample.pdf", pdf_path.read_bytes())
-
-    print("\nPDF extracted text:")
-    print(pdf_text)
-
     assert "DocuSage PDF extraction test." in pdf_text
+    print("Passed: PDF extraction")
 
-    # 5. Test DOCX extraction
+    # 5. Test successful DOCX extraction
     docx_text = extract_text("sample.docx", docx_path.read_bytes())
-
-    print("\nDOCX extracted text:")
-    print(docx_text)
 
     assert "DocuSage DOCX extraction test." in docx_text
     assert "Project | DocuSage" in docx_text
+    print("Passed: DOCX paragraph and table extraction")
 
-    # 6. Test TXT extraction
+    # 6. Test successful TXT extraction
     txt_text = extract_text("sample.txt", txt_path.read_bytes())
 
-    print("\nTXT extracted text:")
-    print(txt_text)
-
     assert txt_text == "DocuSage TXT extraction test."
+    print("Passed: TXT extraction")
 
-    # 7. Test unsupported file type
-    try:
-        extract_text("sample.png", b"sample content")
+    # 7. Test empty document
+    expect_error(
+        "empty.txt",
+        b"",
+        EmptyDocumentError
+    )
 
-    except ValueError as error:
-        print("\nUnsupported file test:")
-        print(error)
+    # 8. Test unsupported file type
+    expect_error(
+        "sample.png",
+        b"sample content",
+        UnsupportedDocumentTypeError
+    )
 
-    else:
-        raise AssertionError("Unsupported file type was not rejected!")
+    # 9. Test invalid PDF
+    expect_error(
+        "broken.pdf",
+        b"This is not a valid PDF document.",
+        InvalidDocumentError
+    )
 
-print("\nAll document extraction tests passed!")
+    # 10. Test invalid DOCX
+    expect_error(
+        "broken.docx",
+        b"This is not a valid DOCX document.",
+        InvalidDocumentError
+    )
+
+    # 11. Test invalid UTF-8 text
+    expect_error(
+        "invalid.txt",
+        b"\xff\xfe\xfa",
+        InvalidDocumentError
+    )
+
+    # 12. Test a valid file containing only whitespace
+    blank_text = extract_text("blank.txt", b"   \n  ")
+
+    assert blank_text == ""
+    print("Passed: Blank text document handled correctly")
+
+
+print("\nAll document processing tests passed!")

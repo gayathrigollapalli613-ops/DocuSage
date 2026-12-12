@@ -328,7 +328,7 @@ Confirmed application metadata:
 
 Status: Completed.
 
-### Milestone 2.9: Document Text Extraction
+### Milestone 2.8: Document Text Extraction
 
 Installed document-processing libraries:
 - pypdf 7.3.1
@@ -361,5 +361,48 @@ Note:
 - ReportLab is currently used only for testing.
 - OCR for scanned PDFs is not implemented yet.
 - Advanced document validation is pending.
+
+Status: Completed.
+
+### Milestone 2.9: Document Validation and Error Handling
+
+Improved backend/app/services/document_service.py.
+
+Added custom exceptions:
+- DocumentProcessingError
+- EmptyDocumentError
+- UnsupportedDocumentTypeError
+- InvalidDocumentError
+
+Added validation for:
+- Empty uploaded files
+- Unsupported file extensions
+- Malformed PDF documents
+- Malformed DOCX documents
+- Invalid UTF-8 text files
+
+Added handling for password-protected PDFs.
+Password-protected PDFs are not supported yet.
+
+Preserved empty extraction results for documents
+that contain no extractable text.
+
+Updated backend/test_document_service.py.
+
+Tested nine scenarios:
+- Valid PDF extraction
+- Valid DOCX paragraph and table extraction
+- Valid TXT extraction
+- Empty document
+- Unsupported file extension
+- Malformed PDF
+- Malformed DOCX
+- Invalid UTF-8 text
+- Whitespace-only text
+
+All tests passed.
+
+Note:
+OCR for scanned PDFs is not implemented yet.
 
 Status: Completed.
