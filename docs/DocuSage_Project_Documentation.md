@@ -483,3 +483,42 @@ Character-based chunking is currently implemented.
 Token-based chunking is a future improvement.
 
 Status: Completed.
+
+### Milestone 2.13: Combined Document Processing Pipeline
+
+Created:
+- backend/app/services/processing_service.py
+- backend/test_processing_service.py
+
+Implemented process_document().
+
+Combined the existing document extraction
+and text chunking services.
+
+Processing workflow:
+1. Accept filename and file content.
+2. Extract text using document_service.py.
+3. Divide extracted text using text_processing_service.py.
+4. Generate sequential chunk indexes.
+5. Return structured processing results.
+
+Returned information:
+- Filename
+- Extracted text
+- Character count
+- Chunk count
+- Indexed text chunks
+
+Tested the complete pipeline with:
+- PDF
+- DOCX
+- TXT
+
+Test results:
+- PDF: 3,799 characters, 5 chunks
+- DOCX: 3,799 characters, 5 chunks
+- TXT: 3,799 characters, 5 chunks
+
+All pipeline integration tests passed.
+
+Status: Completed.
