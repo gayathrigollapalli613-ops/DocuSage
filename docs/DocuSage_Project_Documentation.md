@@ -406,3 +406,41 @@ Note:
 OCR for scanned PDFs is not implemented yet.
 
 Status: Completed.
+
+### Milestone 2.10: FastAPI Document Upload API
+
+Installed python-multipart 0.0.34.
+
+Created POST /documents/upload endpoint
+in backend/app/api/routes.py.
+
+Integrated FastAPI UploadFile with the
+existing document extraction service.
+
+Supported formats:
+- PDF
+- DOCX
+- TXT
+
+Implemented a maximum upload size of 10 MB.
+
+Implemented HTTP error responses:
+- 400: Empty document
+- 413: File exceeds 10 MB
+- 415: Unsupported file type
+- 422: Invalid document
+
+Verified successful uploads:
+- TXT
+- PDF
+- DOCX
+
+Verified error handling:
+- Unsupported PNG
+- Empty TXT
+- Malformed PDF
+- Oversized TXT
+
+All upload tests passed.
+
+Status: Completed.
