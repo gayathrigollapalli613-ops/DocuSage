@@ -9,11 +9,12 @@ from fastapi import (
 from app.core.config import settings
 
 from app.services.document_service import (
-    extract_text,
     EmptyDocumentError,
     InvalidDocumentError,
     UnsupportedDocumentTypeError
 )
+
+from app.services.processing_service import process_document
 
 
 router = APIRouter()
@@ -22,7 +23,6 @@ router = APIRouter()
 MAX_UPLOAD_SIZE = 10 * 1024 * 1024
 
 
-# Root endpoint
 @router.get("/")
 def home():
     return {
@@ -31,7 +31,6 @@ def home():
     }
 
 
-# Health check endpoint
 @router.get("/health")
 def health_check():
     return {
@@ -40,33 +39,35 @@ def health_check():
     }
 
 
-# Document upload endpoint
-@router.post("/documents/upload")
+@router.post(
+    "/documents/upload",
+    responses={
+        400: {"description": "Uploaded document is empty."},
+        413: {"description": "File exceeds the 10 MB limit."},
+        415: {"description": "Unsupported document type."},
+        422: {"description": "Invalid document content."}
+    }
+)
 async def upload_document(file: UploadFile = File(...)):
 
     try:
-        # Read the uploaded file (maximum 10 MB + 1 byte)
+        # Read at most 10 MB plus one byte
         file_content = await file.read(MAX_UPLOAD_SIZE + 1)
 
-        # Validate file size
+        # Check file size
         if len(file_content) > MAX_UPLOAD_SIZE:
             raise HTTPException(
                 status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
                 detail="File size exceeds the maximum allowed limit of 10 MB."
             )
 
-        # Extract document text
-        extracted_text = extract_text(
-            file.filename or "",
-            file_content
+        # Extract text and create indexed chunks
+        result = process_document(
+            filename=file.filename or "",
+            file_content=file_content
         )
 
-        # Return extracted information
-        return {
-            "filename": file.filename,
-            "extracted_text": extracted_text,
-            "character_count": len(extracted_text)
-        }
+        return result
 
     except EmptyDocumentError as error:
         raise HTTPException(

@@ -484,7 +484,7 @@ Token-based chunking is a future improvement.
 
 Status: Completed.
 
-### Milestone 2.13: Combined Document Processing Pipeline
+### Milestone 2.12: Combined Document Processing Pipeline
 
 Created:
 - backend/app/services/processing_service.py
@@ -520,5 +520,35 @@ Test results:
 - TXT: 3,799 characters, 5 chunks
 
 All pipeline integration tests passed.
+
+Status: Completed.
+
+### Milestone 2.13: Integrated Document Processing API
+
+Updated backend/app/api/routes.py to use
+the combined process_document() service.
+
+The document upload API now returns:
+- Filename
+- Extracted text
+- Character count
+- Chunk count
+- Indexed text chunks
+
+Updated text chunking to prefer word boundaries
+while retaining overlapping context.
+
+Documented expected HTTP error responses
+in the FastAPI OpenAPI schema.
+
+Verified PDF, DOCX, and TXT uploads through Swagger.
+
+Verified chunking and processing tests:
+- 10 chunking scenarios
+- PDF processing
+- DOCX processing
+- TXT processing
+
+All tests passed.
 
 Status: Completed.

@@ -3,11 +3,8 @@ def chunk_text(
     chunk_size: int = 1000,
     overlap: int = 150
 ) -> list[str]:
-    """
-    Divide text into smaller chunks with overlapping content.
-    """
+    """Divide text into overlapping chunks at word boundaries."""
 
-    # Validate input settings
     if chunk_size <= 0:
         raise ValueError("Chunk size must be greater than zero.")
 
@@ -16,7 +13,6 @@ def chunk_text(
             "Overlap must be non-negative and smaller than chunk size."
         )
 
-    # Normalize unnecessary whitespace
     text = " ".join(text.split())
 
     if not text:
@@ -29,7 +25,7 @@ def chunk_text(
 
         end = min(start + chunk_size, len(text))
 
-        # Prefer splitting at a whitespace boundary
+        # Find a word boundary near the chunk end
         if end < len(text):
             boundary = text.rfind(" ", start, end)
 
@@ -44,7 +40,18 @@ def chunk_text(
         if end == len(text):
             break
 
-        # Move forward while retaining overlapping content
-        start = max(start + 1, end - overlap)
+        if overlap == 0:
+            start = end
+        else:
+            desired_start = max(start + 1, end - overlap)
+
+            # Align the next chunk to the beginning of a word
+            boundary = text.find(" ", desired_start, end)
+
+            if boundary != -1:
+                start = boundary + 1
+            else:
+                # Fallback for unusually long words
+                start = desired_start
 
     return chunks

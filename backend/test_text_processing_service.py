@@ -100,3 +100,21 @@ else:
 
 
 print("\nAll text chunking tests passed!")
+
+# Test 10: Chunk boundaries preserve complete words
+
+words = [f"word{i:04d}" for i in range(100)]
+
+text = " ".join(words)
+
+chunks = chunk_text(
+    text,
+    chunk_size=100,
+    overlap=20
+)
+
+for chunk in chunks:
+    first_word = chunk.split()[0]
+    assert first_word in words
+
+print("Passed: Word-boundary preservation")
