@@ -8,12 +8,25 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
 
 class Settings(BaseSettings):
+
+    # Application settings
     APP_NAME: str = "DocuSage API"
     APP_VERSION: str = "1.0.0"
     APP_DESCRIPTION: str = "AI-Powered Research & Knowledge Assistant"
+
+    # Gemini configuration
     GEMINI_API_KEY: str = ""
 
-    # Configuration for reading environment variables
+    # TiDB database configuration
+    TIDB_HOST: str = ""
+    TIDB_PORT: int = 4000
+    TIDB_USER: str = ""
+    TIDB_PASSWORD: str = ""
+    TIDB_DATABASE: str = "docusage"
+
+    # Database debugging
+    DB_ECHO: bool = False
+
     model_config = SettingsConfigDict(
         env_file=PROJECT_ROOT / ".env",
         env_file_encoding="utf-8",

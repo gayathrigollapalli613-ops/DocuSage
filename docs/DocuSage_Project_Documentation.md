@@ -552,3 +552,54 @@ Verified chunking and processing tests:
 All tests passed.
 
 Status: Completed.
+
+
+### Milestone 2.17: Persistent Document Storage
+
+Integrated TiDB Cloud with the FastAPI backend.
+
+Created:
+- backend/app/models/document.py
+- backend/app/services/database_service.py
+
+Updated:
+- backend/app/core/database.py
+- backend/app/api/routes.py
+
+Implemented SQLAlchemy ORM models:
+- Document
+- DocumentChunk
+
+Implemented database session management
+using SessionLocal and get_db().
+
+Implemented transactional document storage:
+- Save document metadata.
+- Save extracted document text.
+- Save indexed document chunks.
+- Roll back failed transactions.
+
+Implemented document management APIs:
+- POST /documents/upload
+- GET /documents
+- GET /documents/{document_id}
+- DELETE /documents/{document_id}
+
+Verified:
+- Database connection.
+- Document insertion.
+- Chunk insertion.
+- Retrieval across database sessions.
+- Transaction rollback.
+- Document listing.
+- Document retrieval.
+- Document deletion.
+- Automatic associated chunk deletion.
+
+All five API integration tests passed.
+
+Security note:
+Authentication and document ownership enforcement
+must be implemented before public deployment.
+
+Status: Completed.
