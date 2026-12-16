@@ -16,6 +16,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.core.config import settings
 from app.core.database import get_db
+from app.core.auth import get_current_user
 
 from app.models import Document
 from app.services.document_service import (
@@ -65,6 +66,7 @@ def health_check():
 )
 async def upload_document(
     file: UploadFile = File(...),
+    current_user_id: str = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
 
@@ -87,7 +89,8 @@ async def upload_document(
         saved_document = save_processed_document(
             db=db,
             processing_result=result,
-            file_size_bytes=len(file_content)
+            file_size_bytes=len(file_content),
+            owner_id=current_user_id
         )
 
         return {
@@ -125,11 +128,13 @@ async def upload_document(
 def list_documents(
     limit: int = Query(20, ge=1, le=100),
     offset: int = Query(0, ge=0),
+    current_user_id: str = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
 
     documents = (
         db.query(Document)
+        .filter(Document.owner_id == current_user_id)
         .order_by(Document.created_at.desc(), Document.id.desc())
         .offset(offset)
         .limit(limit)
@@ -158,13 +163,17 @@ def list_documents(
 @router.get("/documents/{document_id}")
 def get_document(
     document_id: int,
+    current_user_id: str = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
 
     document = (
         db.query(Document)
         .options(selectinload(Document.chunks))
-        .filter(Document.id == document_id)
+        .filter(
+            Document.id == document_id,
+            Document.owner_id == current_user_id
+        )
         .first()
     )
 
@@ -200,10 +209,18 @@ def get_document(
 @router.delete("/documents/{document_id}")
 def delete_document(
     document_id: int,
+    current_user_id: str = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
 
-    document = db.get(Document, document_id)
+    document = (
+        db.query(Document)
+        .filter(
+            Document.id == document_id,
+            Document.owner_id == current_user_id
+        )
+        .first()
+    )
 
     if document is None:
         raise HTTPException(
@@ -222,9 +239,21 @@ def delete_document(
 
     except SQLAlchemyError:
         db.rollback()
+
         logger.exception("Database error while deleting document.")
 
         raise HTTPException(
             status_code=500,
             detail="Failed to delete document."
         )
+
+
+# 5. Get authenticated user information    
+@router.get("/auth/me")
+def get_authenticated_user(
+    current_user_id: str = Depends(get_current_user)
+):
+    return {
+        "authenticated": True,
+        "user_id": current_user_id
+    }

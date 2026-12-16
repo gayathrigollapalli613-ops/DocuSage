@@ -26,6 +26,13 @@ class Settings(BaseSettings):
 
     # Database debugging
     DB_ECHO: bool = False
+    
+    # Clerk authentication configuration
+    CLERK_SECRET_KEY: str = ""
+    CLERK_JWT_KEY: str = ""
+    CLERK_AUTHORIZED_PARTIES: list[str] = [
+        "http://localhost:5173"
+    ]
 
     model_config = SettingsConfigDict(
         env_file=PROJECT_ROOT / ".env",

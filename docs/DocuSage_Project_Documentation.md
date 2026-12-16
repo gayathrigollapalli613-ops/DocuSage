@@ -603,3 +603,43 @@ Authentication and document ownership enforcement
 must be implemented before public deployment.
 
 Status: Completed.
+
+### Milestone 2.18: Authentication and Document Ownership
+
+Integrated Clerk authentication with FastAPI.
+
+Configured:
+- Clerk Secret Key
+- Clerk JWT verification through remote JWKS
+- Authorized frontend origins
+
+Created:
+- backend/app/core/auth.py
+- backend/test_document_ownership.py
+
+Implemented:
+- require_auth()
+- get_current_user()
+
+Verified real Clerk authentication through React:
+- Session token obtained successfully.
+- FastAPI verified the token.
+- Authenticated Clerk user ID returned.
+
+Updated document APIs to enforce ownership:
+- POST /documents/upload
+- GET /documents
+- GET /documents/{document_id}
+- DELETE /documents/{document_id}
+
+Tested nine ownership scenarios using
+simulated authenticated identities.
+
+All nine ownership tests passed.
+
+Note:
+Real two-account integration testing remains pending.
+Authentication and ownership must be verified
+before public deployment.
+
+Status: Backend implementation completed.
