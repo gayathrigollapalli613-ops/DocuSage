@@ -15,7 +15,7 @@ class Settings(BaseSettings):
     APP_DESCRIPTION: str = "AI-Powered Research & Knowledge Assistant"
 
     # Gemini configuration
-    GEMINI_API_KEY: str = ""
+    GEMINI_API_KEY: str | None = None
 
     # TiDB database configuration
     TIDB_HOST: str = ""

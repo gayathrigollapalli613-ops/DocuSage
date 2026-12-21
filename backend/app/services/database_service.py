@@ -107,3 +107,25 @@ def save_processed_document(
         # Undo all changes if anything fails
         db.rollback()
         raise
+    
+def get_document_chunks(
+    db: Session,
+    document_id: int,
+    owner_id: str
+) -> list[DocumentChunk]:
+    """
+    Retrieve chunks belonging to a document
+    owned by the authenticated user.
+    """
+
+    return (
+        db.query(DocumentChunk)
+        .join(Document, Document.id == DocumentChunk.document_id)
+        .filter(
+            Document.id == document_id,
+            Document.owner_id == owner_id
+        )
+        .order_by(DocumentChunk.chunk_index.asc())
+        .all()
+    )
+    

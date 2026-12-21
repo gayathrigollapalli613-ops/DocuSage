@@ -9,6 +9,7 @@ from fastapi import (
     UploadFile,
     status
 )
+from pydantic import BaseModel
 
 from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
@@ -27,11 +28,15 @@ from app.services.document_service import (
 
 from app.services.processing_service import process_document
 from app.services.database_service import save_processed_document
+from app.services.qa_service import answer_document_question
 
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter()
+
+class AskQuestionRequest(BaseModel):
+    question: str
 
 MAX_UPLOAD_SIZE = 10 * 1024 * 1024
 
@@ -257,3 +262,65 @@ def get_authenticated_user(
         "authenticated": True,
         "user_id": current_user_id
     }
+    
+    
+@router.post("/documents/{document_id}/ask")
+def ask_document_question(
+    document_id: int,
+    request: AskQuestionRequest,
+    current_user: str = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """
+    Ask a question about an uploaded document.
+    """
+
+    # Step 1: Validate the question
+    if not request.question.strip():
+        raise HTTPException(
+            status_code=400,
+            detail="Question cannot be empty."
+        )
+
+    # Step 2: Verify document ownership
+    document = (
+        db.query(Document)
+        .filter(
+            Document.id == document_id,
+            Document.owner_id == current_user
+        )
+        .first()
+    )
+
+    if not document:
+        raise HTTPException(
+            status_code=404,
+            detail="Document not found."
+        )
+
+    # Step 3: Generate an answer using the QA service
+    try:
+        result = answer_document_question(
+            db=db,
+            document_id=document_id,
+            owner_id=current_user,
+            question=request.question
+        )
+
+        return result
+
+    except ValueError as error:
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        )
+
+    except Exception:
+        logging.exception(
+            "Failed to generate document answer."
+        )
+
+        raise HTTPException(
+            status_code=502,
+            detail="Unable to generate an answer right now. Please try again."
+        )

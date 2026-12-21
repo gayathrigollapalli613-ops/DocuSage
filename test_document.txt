@@ -1,0 +1,10 @@
+DocuSage Integration Test
+
+DocuSage is an AI-powered research and knowledge assistant.
+
+It allows users to upload documents, extract text,
+split content into chunks, and store document information.
+
+The application uses React for the frontend,
+FastAPI for the backend, Clerk for authentication,
+and TiDB Cloud for database storage.
