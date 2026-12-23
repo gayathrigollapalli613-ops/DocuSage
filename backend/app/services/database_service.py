@@ -1,10 +1,11 @@
+import json
 from pathlib import Path
 from typing import Any
 
 from sqlalchemy.orm import Session
 
 from app.models import Document, DocumentChunk
-
+from app.services.embedding_service import embedding_service
 
 def save_processed_document(
     db: Session,
@@ -55,9 +56,16 @@ def save_processed_document(
         if not isinstance(content, str):
             raise ValueError("Chunk content must be a string.")
 
+        # Generate Gemini embedding for this chunk
+        embedding = embedding_service.generate_embedding(
+            text=content,
+            task_type="RETRIEVAL_DOCUMENT"
+        )
+
         prepared_chunks.append({
             "chunk_index": chunk_index,
-            "content": content
+            "content": content,
+            "embedding": json.dumps(embedding)
         })
 
     # Identify the file extension
@@ -87,7 +95,8 @@ def save_processed_document(
             DocumentChunk(
                 document_id=document.id,
                 chunk_index=chunk["chunk_index"],
-                content=chunk["content"]
+                content=chunk["content"],
+                embedding=chunk["embedding"]
             )
             for chunk in prepared_chunks
         ]

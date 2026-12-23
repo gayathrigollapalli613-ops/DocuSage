@@ -13,9 +13,9 @@ DocuSage is an AI-powered application that allows users to upload documents and 
 
 The application extracts and processes uploaded documents, stores their content in a database, retrieves relevant information, and uses Google's Gemini model to generate context-aware answers.
 
-The application currently supports document upload, text extraction, chunking, persistent storage, authenticated document management, keyword-based retrieval, and document question answering.
+The application currently supports document upload, text extraction, preprocessing and chunking, persistent storage, authenticated document management, Gemini-based semantic retrieval, and document question answering using Retrieval-Augmented Generation (RAG).
 
-Semantic search, summarization, keyword extraction, and interactive conversation history are planned improvements.
+Document summarization, keyword and topic extraction, interactive conversation history, and context-aware follow-up questions remain planned improvements.
 
 ## 2. Project Objectives
 
@@ -38,19 +38,19 @@ Semantic search, summarization, keyword extraction, and interactive conversation
 | Frontend | React + Vite | Implemented |
 | Styling | CSS | Implemented |
 | Backend | Python + FastAPI | Implemented |
-| AI Model | Google Gemini | Integrated |
+| AI Model | Google Gemini (`gemini-3.5-flash-lite`) | Integrated and tested |
 | Document Processing | pypdf, python-docx | Implemented |
 | Text Chunking | Custom Python service | Implemented |
-| Embeddings | Gemini Embeddings | Planned |
-| Retrieval | Keyword-based retrieval | Implemented |
-| Semantic Search | Cosine similarity / embeddings | Planned |
+| Embeddings | Gemini Embeddings (`gemini-embedding-001`, 768 dimensions) | Integrated |
+| Retrieval | Embedding-based semantic retrieval | Implemented |
+| Similarity Calculation | Python cosine similarity | Implemented |
 | Database | TiDB Cloud (MySQL-compatible) | Integrated |
 | ORM | SQLAlchemy | Implemented |
 | Authentication | Clerk | Integrated |
-| File Storage | Separate file storage not implemented; extracted text and chunks are stored in TiDB | Current approach |
+| File Storage | Extracted text, chunks and JSON-serialized embeddings stored in TiDB; no separate object storage | Current approach |
 | Version Control | Git + GitHub | Integrated |
 
-**Database decision:** TiDB Cloud Serverless is used for persistent document metadata, extracted text and document chunks. Native vector search has not yet been implemented.
+**Database decision:** TiDB Cloud Serverless is used for persistent document metadata, extracted text, document chunks and JSON-serialized embeddings. Semantic ranking is currently performed in Python using cosine similarity. A native TiDB vector index/search implementation is not used.
 
 ## 4. Project Directory Structure
 
@@ -78,6 +78,7 @@ DocuSage/
 │   │   │   ├── retrieval_service.py
 │   │   │   └── qa_service.py
 │   │   └── main.py
+│   ├── backfill_embeddings.py
 │   └── test_*.py
 ├── frontend/
 │   └── src/
@@ -1187,48 +1188,164 @@ Example response:
 
 **Status: Completed.**
 
-## Milestone 5.7: Semantic Search and Embeddings
+## Milestone 5.7: Semantic Search Using Gemini Embeddings
 
-**Status: Planned / Not Implemented Yet.**
+**Objective:** Improve document retrieval by retrieving chunks based on semantic meaning rather than relying only on keyword overlap.
 
-Objective:
+### 5.7.1: Gemini Embedding Service
 
-Improve document retrieval so DocuSage can retrieve relevant information based on meaning rather than relying only on matching keywords.
+Created:
 
-Planned implementation:
-- Integrate Gemini Embeddings.
-- Generate embeddings for document chunks.
-- Generate embeddings for user questions.
-- Store embedding vectors alongside document chunks.
-- Implement cosine similarity calculation.
-- Retrieve semantically relevant chunks.
-- Integrate semantic retrieval with the existing RAG service.
-- Compare keyword retrieval and semantic retrieval results.
+`backend/app/services/embedding_service.py`
 
-Initial implementation approach under consideration:
-
+Implemented:
 - Gemini embedding model: `gemini-embedding-001`.
-- Embedding storage: JSON text in TiDB Cloud.
-- Similarity calculation: Cosine similarity using Python.
+- Output dimensionality: 768.
+- Document embeddings using `RETRIEVAL_DOCUMENT`.
+- Question embeddings using `RETRIEVAL_QUERY`.
+- Input and response validation.
+- `EmbeddingGenerationError` for embedding-generation failures.
 
-Note: Native TiDB vector search has not been implemented. The initial approach is designed to avoid depending on native vector-search support in the existing database configuration.
+**Verification:** `backend/test_embedding_service.py` successfully generated an embedding and verified that it contained 768 dimensions.
+
+**Status: Completed.**
+
+### 5.7.2: TiDB Schema and SQLAlchemy Model Update
+
+Added a nullable `embedding` column to the `document_chunks` table:
+
+```sql
+ALTER TABLE document_chunks
+ADD COLUMN embedding LONGTEXT NULL;
+```
+
+Updated `backend/app/models/document.py` to map the column using SQLAlchemy's `LONGTEXT` type.
+
+Embeddings are serialized as JSON text before being stored in TiDB. The implementation stores the vectors with their corresponding document chunks; it does not create a native vector index.
+
+**Verification:** Confirmed that the ORM model includes the embedding column and that the database schema accepts the stored embeddings.
+
+**Status: Completed.**
+
+### 5.7.3: Automatic Embedding Generation During Upload
+
+Updated:
+
+`backend/app/services/database_service.py`
+
+For each processed document chunk:
+1. Generate an embedding using `RETRIEVAL_DOCUMENT`.
+2. Serialize the embedding as JSON.
+3. Store the embedding alongside the chunk content.
+4. Handle embedding-generation failures during upload.
+
+**Verification:** Uploaded a test document and confirmed in TiDB that the stored chunk contained a 768-dimensional embedding.
+
+**Status: Completed.**
+
+### 5.7.4: Backfill Existing Document Embeddings
+
+Created:
+
+`backend/backfill_embeddings.py`
+
+Implemented a backfill script that:
+- Finds chunks whose `embedding` column is `NULL`.
+- Generates embeddings for pending chunks.
+- Stores the generated embeddings.
+- Commits successful updates.
+- Rolls back the transaction if an error occurs.
+
+**Verification:** Ran the backfill and confirmed that both existing chunks had embeddings and that zero chunks remained pending.
+
+**Status: Completed.**
+
+### 5.7.5: Semantic Retrieval Using Cosine Similarity
+
+Replaced the earlier keyword-based retrieval implementation in:
+
+`backend/app/services/retrieval_service.py`
+
+Implemented:
+- Generate an embedding for the user's question using `RETRIEVAL_QUERY`.
+- Load the authenticated user's chunks for the requested document.
+- Parse stored JSON embeddings.
+- Calculate cosine similarity between the question embedding and each valid chunk embedding.
+- Rank chunks by similarity.
+- Return the top three chunks by default.
+
+Added defensive handling to skip stored embeddings that are missing, malformed, have an incorrect dimensionality, contain non-numeric values, or contain non-finite values.
+
+Created:
+
+`backend/test_cosine_similarity.py`
+
+Verified:
+- Identical vectors produce similarity `1.0`.
+- Opposite vectors produce similarity `-1.0`.
+- Perpendicular vectors produce similarity `0.0`.
+- A zero vector returns `0.0`.
+- Mismatched dimensions raise a validation error.
+
+**Verification:** The cosine-similarity test cases passed. The semantic retrieval and question-answering flows were also exercised with real Gemini and TiDB services.
+
+**Testing limitation:** The initial semantic ranking test used a document containing a single chunk. Multi-chunk ranking quality and similarity-threshold tuning have not yet been comprehensively evaluated. No similarity threshold is currently applied; the service returns the highest-ranked valid chunks up to `top_k`.
+
+**Status: Implementation and initial verification completed.**
+
+### 5.7.6: Semantic Retrieval and Grounded Q&A Verification
+
+Tested the authenticated `POST /documents/{document_id}/ask` endpoint with questions phrased differently from the document wording.
+
+Verified:
+- A question about the technologies used by DocuSage returned information grounded in the uploaded document.
+- A differently worded question about identity and access protection retrieved relevant document information.
+- A question about annual revenue, which was not present in the document, was answered as unavailable rather than being invented.
+- The API returned answer text and source-chunk information.
+
+**Testing note:** In the out-of-document question test, the API still returned the highest-ranked chunk as a source. The model's answer correctly indicated that the requested information was absent. A relevance threshold and improved no-match handling remain possible future improvements.
+
+**Status: Initial verification completed.**
+
+### Phase 5.7 Testing Summary
+
+The following areas were tested during this phase:
+- Gemini embedding generation and 768-dimensional output.
+- TiDB schema and SQLAlchemy model mapping.
+- Embedding storage during document upload.
+- Backfill of existing chunks.
+- Cosine similarity edge cases.
+- Semantic retrieval and relevance checks.
+- Grounded question answering through the authenticated API.
+- Document ownership and cross-account isolation.
+- Document extraction, processing and chunking.
+- TiDB connectivity and persistence.
+
+The project contains separate test scripts for these areas. Not every test script was executed during this verification cycle; the retrieval-service database helper script was reviewed but not run as part of the final test pass.
+
+**Phase 5.7 Status: Implementation and initial verification completed. Git commit and push pending.**
 
 ## Phase 5 Summary
 
 Completed:
 - Gemini API configuration.
-- Gemini service implementation.
-- Database chunk retrieval.
-- Keyword-based relevance retrieval.
-- RAG question answering service.
-- FastAPI document Q&A endpoint.
+- Gemini text-generation service.
+- Database chunk retrieval with owner filtering.
+- Initial keyword-based retrieval implementation.
+- RAG question-answering service.
+- Authenticated FastAPI document Q&A endpoint.
+- Gemini embedding service.
+- Embedding storage in TiDB.
+- Backfill of existing document embeddings.
+- Cosine-similarity-based semantic retrieval.
+- Initial semantic retrieval and grounded Q&A verification.
 
-Upcoming:
-- Gemini embeddings.
-- Semantic retrieval.
-- Improved RAG retrieval quality.
+Future improvements:
+- Evaluate semantic ranking across documents containing multiple chunks.
+- Assess relevance thresholds and no-match handling.
+- Improve retrieval quality and evaluation coverage.
 
-**Phase 5 Status: In Progress.**
+**Phase 5 Status: Implementation completed; Phase 5.7 Git commit and push pending.**
 
 ---
 
@@ -1253,11 +1370,12 @@ The following capabilities have been implemented and tested:
 | Document deletion | Completed |
 | User document isolation | Completed |
 | Gemini API integration | Completed |
-| Keyword-based retrieval | Completed |
+| Keyword-based retrieval | Superseded by semantic retrieval |
 | Document question answering service | Completed |
 | FastAPI Q&A endpoint | Completed |
 | Supporting source chunks | Completed |
-| Semantic search | Planned |
+| Gemini embedding generation | Completed |
+| Semantic search using cosine similarity | Implemented and initially verified |
 | Document summarization | Planned |
 | Keyword and topic extraction | Planned |
 | Interactive chat history | Planned |
@@ -1340,8 +1458,8 @@ Important maintenance responsibilities:
 
 Planned improvements:
 
-1. Semantic search using Gemini embeddings.
-2. Improved document retrieval and ranking.
+1. Evaluate semantic retrieval across documents containing multiple chunks.
+2. Improve relevance thresholds and no-match handling.
 3. Short and detailed document summarization.
 4. Keyword and topic extraction.
 5. Interactive document chat interface.
@@ -1355,6 +1473,6 @@ Planned improvements:
 
 ---
 
-**Last documented development milestone: Phase 5.6 – FastAPI Document Question Answering Endpoint.**
+**Last documented development milestone: Phase 5.7 – Semantic Search Using Gemini Embeddings (initial implementation and verification completed).**
 
-**Current development focus: Phase 5.7 – Semantic Search and Embeddings.**
+**Current development focus: Review, commit and push Phase 5.7 changes, followed by multi-chunk retrieval evaluation.**

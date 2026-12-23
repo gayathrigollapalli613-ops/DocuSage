@@ -50,6 +50,7 @@ try:
         "document_id",
         "chunk_index",
         "content",
+        "embedding",
         "created_at"
     }
 

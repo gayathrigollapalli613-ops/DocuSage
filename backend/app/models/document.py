@@ -14,7 +14,6 @@ from sqlalchemy.orm import relationship
 
 from app.core.database import Base
 
-
 class Document(Base):
     __tablename__ = "documents"
 
@@ -74,7 +73,6 @@ class Document(Base):
         passive_deletes=True
     )
 
-
 class DocumentChunk(Base):
     __tablename__ = "document_chunks"
 
@@ -104,7 +102,7 @@ class DocumentChunk(Base):
     )
 
     content = Column(Text, nullable=False)
-
+    embedding = Column(LONGTEXT, nullable=True)
     created_at = Column(
         TIMESTAMP,
         nullable=False,

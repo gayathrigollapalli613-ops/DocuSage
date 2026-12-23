@@ -29,7 +29,7 @@ from app.services.document_service import (
 from app.services.processing_service import process_document
 from app.services.database_service import save_processed_document
 from app.services.qa_service import answer_document_question
-
+from app.services.embedding_service import EmbeddingGenerationError
 
 logger = logging.getLogger(__name__)
 
@@ -40,7 +40,6 @@ class AskQuestionRequest(BaseModel):
 
 MAX_UPLOAD_SIZE = 10 * 1024 * 1024
 
-
 @router.get("/")
 def home():
     return {
@@ -48,14 +47,12 @@ def home():
         "status": "running"
     }
 
-
 @router.get("/health")
 def health_check():
     return {
         "status": "healthy",
         "application": settings.APP_NAME
     }
-
 
 # 1. Upload and permanently save a document
 @router.post(
@@ -116,6 +113,15 @@ async def upload_document(
     except InvalidDocumentError as error:
         raise HTTPException(status_code=422, detail=str(error))
 
+    except EmbeddingGenerationError:
+        logger.exception(
+            "Embedding generation failed during document upload."
+        )
+
+        raise HTTPException(
+            status_code=502,
+            detail="Document embedding generation failed. Please try again."
+        )
     except SQLAlchemyError:
         logger.exception("Database error while saving uploaded document.")
 
@@ -126,7 +132,6 @@ async def upload_document(
 
     finally:
         await file.close()
-
 
 # 2. List saved documents
 @router.get("/documents")
@@ -162,7 +167,6 @@ def list_documents(
         "limit": limit,
         "offset": offset
     }
-
 
 # 3. Retrieve one document and its chunks
 @router.get("/documents/{document_id}")
@@ -209,7 +213,6 @@ def get_document(
         ]
     }
 
-
 # 4. Delete a document and its chunks
 @router.delete("/documents/{document_id}")
 def delete_document(
@@ -252,7 +255,6 @@ def delete_document(
             detail="Failed to delete document."
         )
 
-
 # 5. Get authenticated user information    
 @router.get("/auth/me")
 def get_authenticated_user(
@@ -262,8 +264,7 @@ def get_authenticated_user(
         "authenticated": True,
         "user_id": current_user_id
     }
-    
-    
+# 6. Ask a question about an uploaded document
 @router.post("/documents/{document_id}/ask")
 def ask_document_question(
     document_id: int,
