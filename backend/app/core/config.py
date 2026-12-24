@@ -2,10 +2,8 @@ from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-
 # Find the DocuSage project root directory
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
-
 
 class Settings(BaseSettings):
 
@@ -16,6 +14,9 @@ class Settings(BaseSettings):
 
     # Gemini configuration
     GEMINI_API_KEY: str | None = None
+
+    # Semantic retrieval configuration
+    RETRIEVAL_SIMILARITY_THRESHOLD: float = 0.59
 
     # TiDB database configuration
     TIDB_HOST: str = ""
@@ -39,7 +40,6 @@ class Settings(BaseSettings):
         env_file_encoding="utf-8",
         extra="ignore"
     )
-
 
 # Create the settings object
 settings = Settings()

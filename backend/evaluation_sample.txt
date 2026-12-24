@@ -1,0 +1,42 @@
+
+DocuSage Overview
+
+DocuSage is an AI-powered research and knowledge assistant.
+It allows users to upload PDF, DOCX, and TXT documents.
+The application extracts text from uploaded documents and stores the extracted information.
+
+Document Processing
+
+The backend uses Python and FastAPI to handle document uploads.
+The document processing service extracts text and divides it into smaller chunks.
+Each chunk is stored in the TiDB database with its document information.
+
+Authentication and Security
+
+DocuSage uses Clerk for user authentication.
+Users must authenticate before accessing protected document endpoints.
+The backend verifies authentication tokens and checks document ownership.
+
+Database Architecture
+
+DocuSage uses TiDB Cloud Serverless as its database.
+SQLAlchemy provides database interaction through ORM models.
+Documents and their associated chunks are stored in separate tables.
+
+Semantic Search
+
+DocuSage uses Gemini embeddings to represent document content as numerical vectors.
+The embedding model is gemini-embedding-001.
+Cosine similarity compares question embeddings with stored document embeddings.
+
+Question Answering
+
+The application uses Gemini to generate answers from retrieved document chunks.
+The system instructs the AI to answer using the supplied document context.
+If the requested information is unavailable, the system should communicate that clearly.
+
+Frontend Architecture
+
+The frontend uses React and Vite.
+Clerk provides authentication interfaces.
+The dashboard allows users to upload, view, and manage their documents.

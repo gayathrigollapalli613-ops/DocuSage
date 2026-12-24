@@ -1323,7 +1323,7 @@ The following areas were tested during this phase:
 
 The project contains separate test scripts for these areas. Not every test script was executed during this verification cycle; the retrieval-service database helper script was reviewed but not run as part of the final test pass.
 
-**Phase 5.7 Status: Implementation and initial verification completed. Git commit and push pending.**
+**Phase 5.7 Status: Implementation, initial verification, Git commit, and push to both GitHub repositories completed.**
 
 ## Phase 5 Summary
 
@@ -1345,7 +1345,110 @@ Future improvements:
 - Assess relevance thresholds and no-match handling.
 - Improve retrieval quality and evaluation coverage.
 
-**Phase 5 Status: Implementation completed; Phase 5.7 Git commit and push pending.**
+**Phase 5 Status: Implementation, verification, and Git synchronization completed.**
+
+---
+
+# Phase 6: Retrieval Quality & Reliability
+
+## 6.1 Retrieval Evaluation
+
+The evaluation used one synthetic document containing only two chunks. Results are preliminary and should not be considered production-level retrieval validation.
+
+Created a retrieval evaluation dataset containing seven topic sections covering:
+- DocuSage overview
+- Document processing
+- Authentication and security
+- Database architecture
+- Semantic search
+- Question answering
+- Frontend architecture
+
+Evaluated five relevant questions and five unrelated questions using actual Gemini query embeddings and stored document embeddings.
+
+Evaluation document:
+- Filename: evaluation_sample.txt
+- Document ID: 10120001
+- Stored chunks: 2
+
+## 6.2 Similarity Threshold
+
+Introduced configurable retrieval threshold:
+
+RETRIEVAL_SIMILARITY_THRESHOLD = 0.59
+
+Configuration added to:
+- backend/app/core/config.py
+- .env.example
+
+Chunks below the threshold are excluded before ranking and top-k selection.
+
+Observed evaluation:
+- Lowest relevant similarity: 0.590361
+- Highest irrelevant similarity: 0.565335
+- Threshold: 0.59
+
+All five relevant and five unrelated evaluation questions were correctly separated in this sample.
+
+Note: The threshold is provisional. Further evaluation across larger and more diverse documents is required before treating it as production-validated.
+
+## 6.3 Embedding Validation
+
+Added validation for generated question embeddings:
+- Correct embedding dimensions (768).
+- Numeric values only.
+- Finite values required.
+- Boolean values rejected.
+
+Invalid query embeddings raise ValueError instead of proceeding to similarity calculations.
+
+Stored document embeddings are also checked for valid JSON, dimensions and finite numeric values.
+
+## 6.4 Automated Testing
+
+Created:
+- backend/test_retrieval_quality.py
+- backend/test_retrieval_threshold.py
+- backend/test_query_embedding_validation.py
+
+Verified results:
+
+| Test suite | Passed |
+|---|---:|
+| Retrieval quality | 6/6 |
+| Threshold validation | 2/2 |
+| Query embedding validation | 3/3 |
+| Total | 11/11 |
+
+Cosine similarity was separately checked using five standalone test cases:
+- Identical vectors
+- Opposite vectors
+- Perpendicular vectors
+- Zero vector
+- Dimension mismatch
+
+All five produced expected results.
+
+## 6.5 Live API Verification
+
+Verified POST /documents/{document_id}/ask through FastAPI Swagger UI.
+
+Relevant question:
+- Returned a document-grounded Gemini answer.
+- Returned supporting source chunks.
+
+Unrelated question:
+- Returned the no-relevant-information fallback.
+- Returned an empty sources array.
+
+## 6.6 Limitations and Future Improvements
+
+- The evaluation dataset currently contains only two chunks.
+- The threshold needs broader evaluation.
+- Retrieval currently uses Python cosine similarity rather than a database vector index.
+- The frontend does not yet include an interactive Q&A interface.
+
+**Phase 6 Status: Core implementation and verification completed. Documentation and Git synchronization pending.**
 
 ---
 

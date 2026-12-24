@@ -1,3 +1,5 @@
+import os
+
 from app.core.database import SessionLocal
 from app.services.retrieval_service import retrieve_relevant_chunks
 
@@ -5,8 +7,10 @@ from app.services.retrieval_service import retrieve_relevant_chunks
 db = SessionLocal()
 
 try:
-    document_id = 10030003
-    owner_id = "user_3NXuZM6VaBIPFANIcgnzJSpjYl8"
+    document_id = 10120001
+    owner_id = os.getenv("TEST_OWNER_ID")
+    if not owner_id:
+        raise ValueError("TEST_OWNER_ID is not configured in the .env file.")
 
     question = "How does DocuSage process uploaded documents?"
 

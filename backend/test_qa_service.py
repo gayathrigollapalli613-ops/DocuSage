@@ -1,3 +1,4 @@
+import os
 from app.core.database import SessionLocal
 from app.services.qa_service import answer_document_question
 
@@ -5,8 +6,10 @@ from app.services.qa_service import answer_document_question
 db = SessionLocal()
 
 try:
-    document_id = 10030003
-    owner_id = "user_3NXuZM6VaBIPFANIcgnzJSpjYl8"
+    document_id = 10120001
+    owner_id = os.getenv("TEST_OWNER_ID")
+    if not owner_id:
+        raise ValueError("TEST_OWNER_ID is not configured in the .env file.")
 
     question = "What is DocuSage?"
 
